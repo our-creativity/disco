@@ -92,7 +92,7 @@ The solution is "5 20".
 
 ## Scoping correctly with context
 
-Some providers might have a dependency on other providers. The `context` a provider receives in its `create` belongs to the `ProviderScope` providing it (it is placed right below that scope), and not to the widget injecting it. Therefore, a provider can inject:
+Some providers might have a dependency on other providers. The `context` a provider receives in its [`create`](https://disco.mariuti.com/core/providers/#providers) function (the function passed to the provider, e.g. `Provider((context) => ...)`) belongs to the `ProviderScope` providing it (it is placed right below that scope), and not to the widget injecting it. Therefore, a provider can inject:
 
 1. any provider declared in an ancestor `ProviderScope`;
 2. any provider declared in its own `ProviderScope`, in any order.
@@ -162,7 +162,13 @@ MaterialApp(
   // Placed below MaterialApp, so the providers see its Theme and Navigator.
   home: ProviderScope(
     providers: [themedLabelProvider(), routerProvider()],
-    child: const HomePage(),
+    child: Builder(
+      builder: (context) {
+        themedLabelProvider.of(context); // red
+        routerProvider.of(context); // gets the app's Navigator
+        return const HomePage();
+      },
+    ),
   ),
 )
 ```

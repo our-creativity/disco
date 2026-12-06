@@ -23,6 +23,8 @@ Example with a global `final` variable:
 final numberProvider = Provider((context) => 5);
 ```
 
+The function passed to `Provider`, here `(context) => 5`, is called **`create`**: it creates the value held by the provider. It is the positional argument of `Provider(...)` (and of `Provider.withArgument(...)`, where it also receives the argument), which is why the name `create` never appears in the code.
+
 If there is only a provider per class, you can also create a `final` static field. This comes down to personal preference.
 
 ```dart
