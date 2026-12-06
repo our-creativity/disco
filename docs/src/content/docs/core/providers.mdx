@@ -87,34 +87,20 @@ By default, the value of a provider is **created lazily**: the `create` function
 
 ### Creating a value as soon as a scope is mounted
 
-Sometimes a value has to exist even if no widget injects it yet, e.g. because it starts a subscription or warms up a cache. In that case, pass `lazy: false`. This can be done in three places:
+Sometimes a value has to exist even if no widget injects it yet, e.g. because it starts a subscription or warms up a cache. In that case, pass `lazy: false` where the provider is inserted into a `ProviderScope`:
 
-1. When inserting the provider into a `ProviderScope`. This only affects that scope, so the very same provider can be eager in one scope and lazy in another one:
+```dart
+ProviderScope(
+  providers: [
+    engineProvider(lazy: false), // created as soon as the scope is mounted
+    userProvider(42, lazy: false), // works for argument providers too
+    settingsProvider(), // lazy (the default)
+  ],
+  child: const MyPage(),
+)
+```
 
-   ```dart
-   ProviderScope(
-     providers: [
-       engineProvider(lazy: false), // created as soon as the scope is mounted
-       userProvider(42, lazy: false), // works for argument providers too
-       settingsProvider(), // lazy
-     ],
-     child: const MyPage(),
-   )
-   ```
-
-2. When defining the provider. This affects every scope providing it:
-
-   ```dart
-   final engineProvider = Provider((_) => Engine(), lazy: false);
-   final userProvider = Provider.withArgument(
-     (_, int id) => User(id),
-     lazy: false,
-   );
-   ```
-
-3. Globally, with [`DiscoConfig.lazy`](https://disco.mariuti.com/core/configuration/).
-
-The first non-null option wins: the `lazy` given in the `ProviderScope` takes precedence over the `lazy` given to the provider, which takes precedence over `DiscoConfig.lazy` (which defaults to `true`). For example, `engineProvider(lazy: true)` makes a provider defined with `lazy: false` lazy in that scope only. The laziness is resolved when the `ProviderScope` is mounted.
+This only affects that scope, so the very same provider can be eager in one scope and lazy in another one. The laziness is only chosen in the `ProviderScope`: there is no `lazy` when defining a provider, nor a global setting, so the `providers` list of a scope always tells exactly when its values are created.
 
 The non-lazy values are created in the order in which they are declared, right after the scope is mounted and before its descendants are built. A non-lazy provider can inject the other providers of its own scope, no matter whether they are lazy or not and no matter the order in which they are declared: a value that is injected and not created yet is simply created on the fly. Every value is created only once.
 
@@ -126,12 +112,11 @@ The non-lazy values are created in the order in which they are declared, right a
 
 When defining a provider, we need to pass the positional `create` argument, which is a function used to generate the value contained by the provider.
 
-There are also three optional named parameters that can be specified.
+There are also two optional named parameters that can be specified.
 
 | Parameter | Default | Description |
 | -------------- | ------- | ----------- |
 | `dispose`      | null    | The function to call when the scope containing the provider gets disposed. It is used to dispose correctly the value held by the provider. |
-| `lazy`         | null    | Whether the value is created lazily. If null, `DiscoConfig.lazy` is used. It can be overridden in each `ProviderScope`, see [Lazy creation of the values](#lazy-creation-of-the-values). |
 | `debugName`    | null    | An optional name, shown in the error messages of this library, which makes a provider easier to recognize. |
 
 ## Overriding a provider

@@ -9,22 +9,20 @@ Testing is done with overrides. You need to place a `ProviderScopeOverride` and 
 
 An override replaces a provider **entirely**, and not just the value it holds: the provider passed to `overrideWith` is a regular provider, with its own `create` and `dispose`. The replacement must use the same provider kind as the provider being overridden: use `Provider.withArgument` to override a provider created with `Provider.withArgument`. This means a mock can, for instance, inject other providers through its context, exactly like the provider it replaces. The value of the original provider is never created at all.
 
-An override also takes the place of the provider it replaces in every `ProviderScope` below the `ProviderScopeOverride`. The mock therefore has the very same lifecycle as the original provider: its value is created where the value of the original provider would have been created (lazily, or as soon as that `ProviderScope` is mounted if the original provider is not lazy; the `lazy` of the mock is ignored), it is disposed when that `ProviderScope` is disposed, and there is one value per `ProviderScope` providing it.
+An override also takes the place of the provider it replaces in every `ProviderScope` below the `ProviderScopeOverride`. The mock therefore has the very same lifecycle as the original provider: its value is created where the value of the original provider would have been created (lazily, or as soon as that `ProviderScope` is mounted if the original provider is inserted with `lazy: false`), it is disposed when that `ProviderScope` is disposed, and there is one value per `ProviderScope` providing it.
 
 <Aside type="caution">
-  The overrides of a `ProviderScope` are resolved when that scope is mounted. Therefore, the `ProviderScopeOverride` has to be placed **above** the `ProviderScope`s whose providers it overrides, and not below them. This is particularly important for non-lazy providers, whose values are created as soon as their scope is mounted.
+  The `ProviderScopeOverride` must always be placed **above** every `ProviderScope` whose providers it overrides. A `ProviderScope` looks up the overrides only once, when it is mounted, so a `ProviderScope` placed above the `ProviderScopeOverride` never sees them: its providers are silently **not** overridden, whether they are lazy or not (and the values of the providers inserted with `lazy: false` are even created as soon as that scope is mounted).
+
+  The simplest way to guarantee this is to make the `ProviderScopeOverride` the root widget of your test.
 </Aside>
 
 <Aside>
-  The overrides always take precedence over the providers provided with `ProviderScope`, even if the `ProviderScopeOverride` is placed above in the widget tree.
+  As long as it is placed above them, an override takes precedence over the providers of every `ProviderScope` below it, even though those `ProviderScope`s are closer to the widgets injecting the providers.
 </Aside>
 
 <Aside>
   You can **only use one** `ProviderScopeOverride` per test. Make sure to override all the necessary providers within it.
-</Aside>
-
-<Aside type="tip">
-  Preferably, place the `ProviderScopeOverride` as the root widget your tests.
 </Aside>
 
 ### Examples

@@ -372,18 +372,14 @@ class ProviderScopeState extends State<ProviderScope> {
     )?._providerScopeState;
 
     for (final item in allProviders) {
-      // The laziness is resolved out of the top-level provider (and not out of
-      // its mock, if overridden), so that a mock is created exactly when the
-      // original value would have been created.
-      final (Object id, bool? providerLazy) = switch (item) {
-        ProviderValueBinding() => (item._provider, item._provider._lazy),
-        ArgProviderValueBinding() => (
-          item._argProvider,
-          item._argProvider._lazy,
-        ),
-      };
-      if (!(item._lazy ?? providerLazy ?? DiscoConfig.lazy)) {
-        _nonLazyIds.add(id);
+      // The laziness is given where the top-level provider is inserted, so a
+      // mock (if overridden) is created exactly when the original value would
+      // have been created.
+      if (!item._lazy) {
+        _nonLazyIds.add(switch (item) {
+          ProviderValueBinding() => item._provider,
+          ArgProviderValueBinding() => item._argProvider,
+        });
       }
 
       if (item is ProviderValueBinding) {

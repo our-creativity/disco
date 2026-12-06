@@ -15,16 +15,14 @@ part of '../disco_internal.dart';
 /// - [ArgProviderValueBinding]
 @immutable
 sealed class ValueBinding {
-  ValueBinding._({required bool? lazy}) : _lazy = lazy;
+  ValueBinding._({required bool lazy}) : _lazy = lazy;
 
   /// {@template ValueBinding.lazy}
   /// Whether the value is created lazily in this [ProviderScope], i.e. the
-  /// first time it is injected. If null, the laziness specified when the
-  /// provider has been defined is used.
+  /// first time it is injected (default). If false, the value is created as
+  /// soon as the [ProviderScope] is mounted, before its descendants are built.
   /// {@endtemplate}
-  ///
-  /// {@macro lazy.precedence}
-  final bool? _lazy;
+  final bool _lazy;
 }
 
 /// {@template ArgProviderValueBinding}

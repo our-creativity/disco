@@ -2508,7 +2508,7 @@ void main() {
     );
 
     testWidgets(
-      '''The laziness of a provider can be specified when defining it''',
+      '''The values are lazy by default''',
       (tester) async {
         var providerCreated = false;
         var argProviderCreated = false;
@@ -2516,11 +2516,11 @@ void main() {
         final numberProvider = Provider<int>((_) {
           providerCreated = true;
           return 1;
-        }, lazy: false);
+        });
         final doubleProvider = Provider.withArgument<int, int>((_, arg) {
           argProviderCreated = true;
           return arg * 2;
-        }, lazy: false);
+        });
 
         await tester.pumpWidget(
           MaterialApp(
@@ -2531,112 +2531,47 @@ void main() {
           ),
         );
 
-        expect(providerCreated, true);
-        expect(argProviderCreated, true);
+        expect(providerCreated, false);
+        expect(argProviderCreated, false);
       },
     );
 
     testWidgets(
-      '''The laziness given in the ProviderScope takes precedence over the one of the provider''',
+      '''The same provider can be lazy in a scope and not lazy in another''',
       (tester) async {
-        var eagerCreated = false;
-        var lazyCreated = false;
-        var eagerArgCreated = false;
-        var lazyArgCreated = false;
+        final created = <int>[];
 
-        final eagerProvider = Provider<int>((_) {
-          eagerCreated = true;
-          return 1;
-        }, lazy: true);
-        final lazyProvider = Provider<int>((_) {
-          lazyCreated = true;
-          return 2;
-        }, lazy: false);
-        final eagerArgProvider = Provider.withArgument<int, int>((_, arg) {
-          eagerArgCreated = true;
+        final numberProvider = Provider.withArgument<int, int>((_, arg) {
+          created.add(arg);
           return arg;
-        }, lazy: true);
-        final lazyArgProvider = Provider.withArgument<int, int>((_, arg) {
-          lazyArgCreated = true;
-          return arg;
-        }, lazy: false);
+        });
 
         await tester.pumpWidget(
           MaterialApp(
             home: ProviderScope(
-              providers: [
-                eagerProvider(lazy: false),
-                lazyProvider(lazy: true),
-                eagerArgProvider(1, lazy: false),
-                lazyArgProvider(2, lazy: true),
-              ],
-              child: const Text('hello'),
+              providers: [numberProvider(1, lazy: false)],
+              child: ProviderScope(
+                providers: [numberProvider(2)],
+                child: const Text('hello'),
+              ),
             ),
           ),
         );
 
-        expect(eagerCreated, true);
-        expect(lazyCreated, false);
-        expect(eagerArgCreated, true);
-        expect(lazyArgCreated, false);
+        expect(created, [1]);
       },
     );
 
     testWidgets(
-      '''DiscoConfig.lazy is used when the laziness is specified neither in the ProviderScope nor in the provider''',
-      (tester) async {
-        addTearDown(() => DiscoConfig.lazy = true);
-
-        var defaultCreated = false;
-        var lazyCreated = false;
-        var scopeLazyCreated = false;
-
-        final defaultProvider = Provider<int>((_) {
-          defaultCreated = true;
-          return 1;
-        });
-        final lazyProvider = Provider<int>((_) {
-          lazyCreated = true;
-          return 2;
-        }, lazy: true);
-        final scopeLazyProvider = Provider<int>((_) {
-          scopeLazyCreated = true;
-          return 3;
-        });
-
-        // The option is read when the scope is mounted, therefore it can be
-        // set after the providers have been defined.
-        DiscoConfig.lazy = false;
-
-        await tester.pumpWidget(
-          MaterialApp(
-            home: ProviderScope(
-              providers: [
-                defaultProvider(),
-                lazyProvider(),
-                scopeLazyProvider(lazy: true),
-              ],
-              child: const Text('hello'),
-            ),
-          ),
-        );
-
-        expect(defaultCreated, true);
-        expect(lazyCreated, false);
-        expect(scopeLazyCreated, false);
-      },
-    );
-
-    testWidgets(
-      '''The laziness of an overridden provider is the one of the original provider, not the one of the mock''',
+      '''The mock of a lazy provider is lazy as well''',
       (tester) async {
         var mockCreated = false;
 
-        final numberProvider = Provider<int>((_) => 0, lazy: false);
+        final numberProvider = Provider<int>((_) => 0);
         final mockNumberProvider = Provider<int>((_) {
           mockCreated = true;
           return 9;
-        }, lazy: true);
+        });
 
         await tester.pumpWidget(
           ProviderScopeOverride(
@@ -2650,7 +2585,7 @@ void main() {
           ),
         );
 
-        expect(mockCreated, true);
+        expect(mockCreated, false);
       },
     );
   });

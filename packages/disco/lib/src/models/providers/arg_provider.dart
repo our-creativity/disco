@@ -17,14 +17,9 @@ class ArgProvider<T extends Object, A> {
   ArgProvider._(
     CreateArgProviderValueFn<T, A> create, {
     DisposeProviderValueFn<T>? dispose,
-    bool? lazy,
     this.debugName,
   }) : _createValue = create,
-       _disposeValue = dispose,
-       _lazy = lazy;
-
-  /// {@macro Provider.lazy}
-  final bool? _lazy;
+       _disposeValue = dispose;
 
   /// {@macro Provider.create}
   final CreateArgProviderValueFn<T, A> _createValue;
@@ -85,9 +80,7 @@ class ArgProvider<T extends Object, A> {
   /// (note that the value may be computed lazily).
   ///
   /// [lazy]: {@macro ValueBinding.lazy}
-  ///
-  /// {@macro lazy.precedence}
-  ArgProviderValueBinding<T, A> call(A arg, {bool? lazy}) {
+  ArgProviderValueBinding<T, A> call(A arg, {bool lazy = true}) {
     return ArgProviderValueBinding._(this, arg, lazy: lazy);
   }
 

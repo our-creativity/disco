@@ -14,6 +14,11 @@ class MultipleProviderScopeOverrideError extends Error {
 /// providers that are also created in a [ProviderScope] widget are ignored.
 ///
 /// This is useful for widget testing where mocking is needed.
+///
+/// It must be placed above every [ProviderScope] whose providers it
+/// overrides, ideally as the root widget of the test: a [ProviderScope] looks
+/// up the overrides only when it is mounted, so the providers of a
+/// [ProviderScope] placed above it are silently not overridden.
 /// {@endtemplate}
 class ProviderScopeOverride extends StatefulWidget {
   /// {@macro ProviderScopeOverride}
