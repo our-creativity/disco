@@ -2906,4 +2906,40 @@ void main() {
       },
     );
   });
+
+  // Checks that the migration from overrideWithValue suggested in the
+  // CHANGELOG of version 3.0.0 compiles and works.
+  testWidgets(
+    '''suggestion version3: the migration of the breaking change of overrideWithValue compiles and works''',
+    (tester) async {
+      final numberProvider = Provider<int>((_) => 0);
+      final doubleProvider = Provider.withArgument<int, int>(
+        (_, arg) => arg * 2,
+      );
+
+      await tester.pumpWidget(
+        ProviderScopeOverride(
+          overrides: [
+            numberProvider.overrideWith(Provider((_) => 100)),
+            doubleProvider.overrideWith(Provider.withArgument((_, _) => 200)),
+          ],
+          child: MaterialApp(
+            home: ProviderScope(
+              providers: [numberProvider(), doubleProvider(1)],
+              child: Builder(
+                builder: (context) {
+                  return Text(
+                    '${numberProvider.of(context)} '
+                    '${doubleProvider.of(context)}',
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('100 200'), findsOneWidget);
+    },
+  );
 }
